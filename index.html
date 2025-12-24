@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Menu Hambúrguer de URLs</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+.navbar {
+  background-color: #111;
+  overflow: hidden;
+  position: relative;
+  z-index: 1000;
+}
+
+.navbar .menu-icon {
+  display: inline-block;
+  cursor: pointer;
+  padding: 15px;
+  color: white;
+  font-size: 24px;
+}
+
+/* Menu corrigido */
+.navbar ul {
+  list-style-type: none;
+  margin: 0;
+  padding: 10px;
+  display: none;
+  position: fixed;       /* FIXED para ficar sobre tudo */
+  top: 50px;             /* logo abaixo da navbar */
+  left: 10px;
+  width: 220px;
+  background-color: rgba(255, 0, 0, 0.5); /* quadrado vermelho 0.5 */
+  border-radius: 8px;
+  z-index: 2000;         /* acima de tudo */
+  box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+}
+
+.navbar ul li {
+  margin: 5px 0;
+}
+
+.navbar ul li a {
+  display: block;
+  padding: 10px;
+  text-decoration: none;
+  color: white;
+  font-weight: bold;
+}
+
+.navbar ul li a:hover {
+  background-color: rgba(200, 0, 0, 0.8);
+}
+
+.container {
+  padding: 20px;
+  position: relative;
+  z-index: 1; /* menor que o menu */
+}
+
+input, button {
+  padding: 10px;
+  margin: 5px 0;
+  width: 100%;
+  max-width: 300px;
+}
+</style>
+</head>
+<body>
+
+<div class="navbar">
+  <span class="menu-icon">&#9776;</span>
+  <ul id="menuList">
+    <!-- URLs serão adicionadas aqui -->
+  </ul>
+</div>
+
+<div class="container">
+  <h2>Adicionar URL</h2>
+  <input type="text" id="urlInput" placeholder="Digite a URL">
+  <button id="addUrlBtn">Ir para URL</button>
+</div>
+
+<script>
+// mostrar/esconder menu
+const menuIcon = document.querySelector('.menu-icon');
+const menuList = document.getElementById('menuList');
+menuIcon.addEventListener('click', () => {
+  menuList.style.display = menuList.style.display === 'block' ? 'none' : 'block';
+});
+
+// carregar URLs do localStorage
+function loadUrls() {
+  const urls = JSON.parse(localStorage.getItem('urls')) || [];
+  menuList.innerHTML = '';
+  urls.forEach(url => {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.href = url;
+    a.target = '_blank';
+    a.textContent = url;
+    li.appendChild(a);
+    menuList.appendChild(li);
+  });
+}
+
+// adicionar URL e abrir
+document.getElementById('addUrlBtn').addEventListener('click', () => {
+  const input = document.getElementById('urlInput');
+  let url = input.value.trim();
+  if (!url) return alert('Digite uma URL!');
+
+  if (!/^https?:\/\//i.test(url)) {
+    url = 'https://' + url;
+  }
+
+  const urls = JSON.parse(localStorage.getItem('urls')) || [];
+  if (!urls.includes(url)) urls.push(url);
+  localStorage.setItem('urls', JSON.stringify(urls));
+
+  loadUrls();
+  window.open(url, '_blank');
+  input.value = '';
+});
+
+// carrega URLs ao abrir a página
+loadUrls();
+</script>
+
+</body>
+</html>
